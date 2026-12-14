@@ -1,0 +1,20 @@
+{
+  "paper": "https://proceedings.mlr.press/v267/liu25bk.html",
+  "upstream_commit": "461e78a9460c27a8cbbfd9496790e2cb1c3bd2ac",
+  "source_reading": "ICML2025paperall1661lines;prox_operators.pyfull;dataandregularizersfull;optimizeralgorithmsonlyfirst130linesandsearch,notfull",
+  "newer_work": "arXiv2603.01306abstractonly;fullfollowupnotread",
+  "files": {
+    "sources/icml2025.pdf": {
+      "sha256": "7f6e5f7283e704a0778cd1cd1fbea39faa389ac893c8e150ca0f45196143b382",
+      "bytes": 725449
+    },
+    "sources/upstream/src/okglm/prox_operators.py": {
+      "sha256": "98a7d019a5567ec408814ec1cff320f8bb6abe4174ae475aa5247c0f4637d1e4",
+      "bytes": 9320
+    },
+    "sources/upstream/LICENSE": {
+      "sha256": "72dba61585f03f302e29c8aa65c654f0c2cd2e333ea2290cb98823766f4d9d93",
+      "bytes": 1515
+    }
+  }
+}

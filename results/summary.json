@@ -1,0 +1,8 @@
+{
+  "cases": 7500,
+  "feasible": 1660,
+  "infeasible_raw_finite": 5840,
+  "infeasible_checked_finite": 0,
+  "feasible_unchanged": 1660,
+  "scope": "External arbitrary coefficient inputs; no solver or predictive performance claim."
+}

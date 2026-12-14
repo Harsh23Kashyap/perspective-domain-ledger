@@ -1,0 +1,4 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';import {inspect} from './site/model.mjs';
+const rows=JSON.parse(fs.readFileSync('results/cases.json'));
+for(const r of rows){const got=inspect(r.beta,r.k,r.M);assert.equal(got.status,r.checked.status);assert.equal(got.box,r.checked.box_valid);assert.equal(got.budget,r.checked.budget_valid);assert.ok(Math.abs(got.raw-r.raw_value)<1e-12);if(got.value!==null){assert.ok(Math.abs(got.value-r.checked.value)<1e-12);assert.ok(got.allocation.reduce((a,b)=>a+b,0)<=r.k+1e-12);let value=0;for(let j=0;j<4;j++){const z=got.allocation[j];assert.ok(z>=0&&z<=1&&Math.abs(r.beta[j])<=r.M*z+1e-12);if(z)value+=.5*r.beta[j]**2/z;}assert.ok(Math.abs(value-got.value)<1e-12);}}
+assert.throws(()=>inspect([0,0,0,3],1,1));assert.throws(()=>inspect([0,0,0,0],0,1));console.log('All7500 browser domain/value contracts and1660 allocation witnesses match source outputs.');

@@ -1,0 +1,5 @@
+{
+  "failure": "First summary serialization: NumPy int64 count not JSON serializable. cases.json already written; checker blocked on missing summary.",
+  "first_cases_sha256": "f44d49bbd0774a4eddd862478d2a5a261ce93405f523141276910133ce2ad581",
+  "correction": "Convert NumPy finiteness boolean to Python bool before counting; no case or protocol change."
+}
