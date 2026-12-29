@@ -5,13 +5,13 @@ const stop=()=>{clearInterval(timer);timer=null;$('play').textContent='Walk thro
 $('coefficients').innerHTML=beta.map((x,i)=>`<div class="coefficient"><label for="b${i}">Coefficient β${i+1}<output id="v${i}">1</output></label><input id="b${i}" type="range" min="-2" max="2" step="1" value="1"></div>`).join('');
 function controls(){
  for(const [id,values,current]of [['k-controls',[1,2,3,4],k],['m-controls',[.5,1,2],M]]){
-  $(id).innerHTML=values.map(v=>`<button type="button" data-kind="${id}" data-value="${v}" aria-label="${id==='k-controls'?'Sparsity budget':'Box limit'} ${v}" aria-pressed="${v===current}">${v}</button>`).join('');
-  for(const btn of $(id).querySelectorAll('button'))btn.onclick=()=>{stop();stage=0;if(id==='k-controls')k=Number(btn.dataset.value);else M=Number(btn.dataset.value);controls();draw();};
+  $(id).innerHTML=values.map(v=>`<button type="button" data-kind="${id}" data-value="${v}" aria-label="${id==='k-controls'?'Allocation budget':'Box limit'} ${v}" aria-pressed="${v===current}">${v}</button>`).join('');
+  for(const btn of $(id).querySelectorAll('button'))btn.onclick=()=>{stop();stage=0;if(id==='k-controls')k=Number(btn.dataset.value);else M=Number(btn.dataset.value);for(const b of $(id).querySelectorAll('button'))b.setAttribute('aria-pressed',String(Number(b.dataset.value)===(id==='k-controls'?k:M)));draw();};
  }
 }
 function draw(){
  const r=inspect(beta,k,M);state={beta:[...beta],k,M,result:r};const total=beta.reduce((s,b)=>s+Math.abs(b),0),max=Math.max(...beta.map(Math.abs));
- for(let i=0;i<4;i++)$('v'+i).textContent=beta[i];
+ for(let i=0;i<4;i++){$('v'+i).textContent=beta[i];$('b'+i).setAttribute('aria-valuetext','Coefficient '+(i+1)+' equals '+beta[i]);}
  $('verdict').textContent=r.status==='infeasible'?'Outside the domain. A finite raw value is not valid here.':'Inside the domain. A feasible allocation exists.';
  const phone=matchMedia('(max-width:760px)').matches,w=phone?360:560,start=phone?65:95,end=w-25,scale=(end-start)/2;
  $('coeff-plot').setAttribute('viewBox',`0 0 ${w} 235`);
@@ -28,10 +28,10 @@ for(let i=0;i<4;i++)$('b'+i).oninput=()=>{stop();stage=0;beta[i]=Number($('b'+i)
 function preset(b,kk,mm){stop();beta=b;k=kk;M=mm;stage=0;for(let i=0;i<4;i++)$('b'+i).value=beta[i];controls();draw();}
 $('invalid').onclick=()=>preset([1,1,1,1],1,1);$('valid').onclick=()=>preset([1,-1,1,0],2,2);$('zero').onclick=()=>preset([0,0,0,0],1,.5);
 $('controls').onsubmit=e=>e.preventDefault();$('next').onclick=()=>{stop();stage=(stage+1)%3;draw();};$('reset').onclick=()=>{stop();stage=0;draw();};
-$('play').onclick=()=>{if(timer){stop();return;}stage=0;draw();if(matchMedia('(prefers-reduced-motion: reduce)').matches){$('explanation').textContent+=' Use Next for static stepping.';return;}$('play').textContent='Pause';timer=setInterval(()=>{stage++;draw();$('coeff-plot').classList.remove('pulse');void $('coeff-plot').getBoundingClientRect();$('coeff-plot').classList.add('pulse');if(stage===2)stop();},1100);};
-window.addEventListener('resize',draw);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});$('theme').onclick=()=>document.body.classList.toggle('dark');
+$('play').onclick=()=>{if(timer){stop();return;}stage=0;draw();if(matchMedia('(prefers-reduced-motion: reduce)').matches){$('explanation').textContent+=' Use Next for static stepping.';return;}$('coeff-plot').scrollIntoView({block:'center',behavior:'instant'});$('play').textContent='Pause';timer=setInterval(()=>{stage++;draw();$('coeff-plot').classList.remove('pulse');void $('coeff-plot').getBoundingClientRect();$('coeff-plot').classList.add('pulse');if(stage===2)stop();},1100);};
+window.addEventListener('resize',draw);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});$('theme').onclick=()=>{$('theme').setAttribute('aria-pressed',String(document.body.classList.toggle('dark')));};matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',stop);$('note').addEventListener('focus',stop);new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)stop();},{threshold:.1}).observe($('coeff-plot'));
 try{$('note').value=localStorage.getItem('domain-ledger-note')||'';}catch{}
-$('save').onclick=()=>{try{localStorage.setItem('domain-ledger-note',$('note').value);$('saved').textContent='Saved in this browser.';}catch{$('saved').textContent='Storage unavailable. Download a receipt instead.';}};
-$('clear').onclick=()=>{try{localStorage.removeItem('domain-ledger-note');}catch{}$('note').value='';$('saved').textContent='Cleared.';};
+$('save').onclick=()=>{try{localStorage.setItem('domain-ledger-note',$('note').value);$('saved').textContent='Saved in this browser.';}catch{$('saved').textContent='This browser could not save the note. Your text is still here; download a receipt to keep it.';}};
+$('clear').onclick=()=>{stop();try{localStorage.removeItem('domain-ledger-note');$('note').value='';$('saved').textContent='Note cleared from this browser.';}catch{$('saved').textContent='This browser could not remove the saved note. Your text is still here.';}};
 $('export').onclick=()=>{const body={schema:'domain-ledger/1',kind:'authored regularizer-domain review',...state,note:$('note').value,limits:['Not a sparse model objective or optimality certificate','No solver run in this browser','Raw scalar assumes a valid domain','Grid inputs only']};const url=URL.createObjectURL(new Blob([JSON.stringify(body,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='domain-ledger-receipt.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 controls();draw();
