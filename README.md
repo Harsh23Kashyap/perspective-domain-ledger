@@ -2,7 +2,7 @@
 
 An input-domain review extension for the perspective regularizer in optimal sparse GLM research.
 
-Application: https://harsh23kashyap.github.io/perspective-domain-ledger/
+[Interactive study](https://harsh23kashyap.github.io/perspective-domain-ledger/)
 
 Liu, Shafiee and Lodi's ICML2025paper defines an implicit perspective regularizer through an allocation z. An infeasible allocation problem has value +infinity. The public value routine at pinned OKGLM commit461e78a9460c27a8cbbfd9496790e2cb1c3bd2ac assumes valid inputs, with its two domain guards commented out. This project checks arbitrary external coefficients before returning a value, gives specific constraint diagnostics and displays a feasible allocation when one exists.
 
